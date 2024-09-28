@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
-import { firebaseAuth } from '../config/firebaseConfig'
 import { FirebaseAuthTypes } from '@react-native-firebase/auth'
+import auth from '@react-native-firebase/auth'
+
+const firebaseAuth = auth()
 
 export function useAuth() {
   const [user, setUser] = useState<FirebaseAuthTypes.User | null>(null)
@@ -29,5 +31,15 @@ export function useAuth() {
     }
   }
 
-  return { user, signIn, signOut }
+  async function createUserWithEmailAndPassword(email: string, password: string) {
+    try {
+      await firebaseAuth.createUserWithEmailAndPassword(email, password)
+      console.info('Successfully signed up!')
+    } catch (error) {
+      console.error('Error signing up:', error)
+      throw error
+    }
+  }
+
+  return { user, signIn, signOut, createUserWithEmailAndPassword }
 }
